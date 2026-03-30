@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Scholar's Gauntlet</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--void:#050408;--shadow:#110e1a;--dusk:#1c1728;--twilight:#2a2040;--ember:#c9722a;--ember-glow:#e8943d;--gold:#d4a843;--gold-bright:#f0c84a;--blood:#8b1a1a;--crimson:#c0392b;--arcane:#7c3aed;--arcane-bright:#a855f7;--silver:#b0a8c8;--parchment:#e8dfc0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--void);color:var(--parchment);font-family:'Crimson Text',serif;font-size:18px;min-height:100vh;overflow-x:hidden}
+.bg-layers{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-stars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 10% 15%,rgba(212,168,67,.6) 0%,transparent 100%),radial-gradient(1px 1px at 25% 35%,rgba(176,168,200,.4) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 40% 8%,rgba(212,168,67,.5) 0%,transparent 100%),radial-gradient(1px 1px at 60% 22%,rgba(168,85,247,.5) 0%,transparent 100%),radial-gradient(1px 1px at 75% 12%,rgba(176,168,200,.3) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 88% 30%,rgba(212,168,67,.4) 0%,transparent 100%),radial-gradient(1px 1px at 15% 55%,rgba(176,168,200,.3) 0%,transparent 100%),radial-gradient(1px 1px at 50% 70%,rgba(212,168,67,.3) 0%,transparent 100%),radial-gradient(1px 1px at 80% 60%,rgba(168,85,247,.4) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 30% 80%,rgba(176,168,200,.2) 0%,transparent 100%);animation:twinkle 8s ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:.6}100%{opacity:1}}
+.bg-fog{position:absolute;inset:0;background:radial-gradient(ellipse 80% 40% at 50% 100%,rgba(42,32,64,.8) 0%,transparent 70%),radial-gradient(ellipse 60% 30% at 20% 80%,rgba(124,58,237,.12) 0%,transparent 60%);animation:fogDrift 20s ease-in-out infinite alternate}
+@keyframes fogDrift{0%{transform:translateX(-10px)}100%{transform:translateX(10px)}}
+.app{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:20px}
+.ornament{text-align:center;color:var(--gold);font-size:22px;letter-spacing:12px;margin:8px 0;opacity:.7}
+.ornament-line{display:flex;align-items:center;gap:12px;margin:16px 0}
+.ornament-line::before,.ornament-line::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.header{text-align:center;padding:40px 20px 20px;animation:fadeDown 1s ease both}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+.header-sigil{font-size:48px;margin-bottom:12px;display:block;animation:glowPulse 4s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 8px rgba(212,168,67,.6))}50%{filter:drop-shadow(0 0 24px rgba(212,168,67,.9))}}
+.header h1{font-family:'Cinzel Decorative',cursive;font-size:clamp(1.8rem,5vw,3rem);font-weight:900;background:linear-gradient(135deg,var(--gold) 0%,var(--gold-bright) 40%,var(--ember-glow) 70%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:2px;line-height:1.1}
+.header-subtitle{font-family:'Cinzel',serif;font-size:.9rem;color:var(--silver);letter-spacing:4px;text-transform:uppercase;margin-top:8px}
+.xp-panel{background:linear-gradient(135deg,rgba(26,20,42,.95),rgba(17,14,26,.95));border:1px solid rgba(212,168,67,.3);border-radius:12px;padding:16px 24px;margin:20px 0;box-shadow:0 4px 30px rgba(0,0,0,.5);display:flex;align-items:center;gap:20px;flex-wrap:wrap;animation:fadeUp .8s .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.level-badge{background:linear-gradient(135deg,var(--ember),var(--gold));color:var(--void);font-family:'Cinzel',serif;font-weight:700;font-size:.75rem;padding:6px 14px;border-radius:20px;white-space:nowrap;letter-spacing:1px}
+.xp-info{flex:1;min-width:200px}
+.xp-label{font-family:'Cinzel',serif;font-size:.75rem;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.xp-bar-track{background:rgba(255,255,255,.06);border-radius:10px;height:10px;overflow:hidden;border:1px solid rgba(212,168,67,.15)}
+.xp-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--ember),var(--gold-bright),var(--arcane-bright));transition:width .8s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 10px rgba(212,168,67,.5)}
+.xp-text{font-size:.8rem;color:var(--silver);margin-top:4px}
+.stat-gems{display:flex;gap:12px;flex-wrap:wrap}
+.stat-gem{text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(212,168,67,.2);border-radius:8px;padding:8px 12px;min-width:60px}
+.stat-gem-value{font-family:'Cinzel',serif;font-weight:700;font-size:1.1rem;color:var(--gold-bright)}
+.stat-gem-label{font-size:.65rem;color:var(--silver);letter-spacing:1px;text-transform:uppercase}
+.screen{display:none;animation:fadeUp .5s ease both}
+.screen.active{display:block}
+.card{background:linear-gradient(160deg,rgba(26,20,42,.97),rgba(10,8,16,.97));border:1px solid rgba(212,168,67,.25);border-radius:16px;padding:36px;box-shadow:0 8px 60px rgba(0,0,0,.7);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),var(--arcane-bright),var(--gold),transparent)}
+.card h2{font-family:'Cinzel',serif;font-size:1.4rem;color:var(--gold);margin-bottom:8px;letter-spacing:2px}
+.card>p{color:var(--silver);margin-bottom:24px;font-size:1rem;line-height:1.6}
+.field-label{font-family:'Cinzel',serif;font-size:.75rem;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;display:block}
+.dark-input,.dark-textarea{width:100%;background:rgba(5,4,8,.8);border:1px solid rgba(212,168,67,.25);border-radius:8px;color:var(--parchment);font-family:'Crimson Text',serif;font-size:1rem;padding:12px 16px;outline:none;transition:border-color .3s,box-shadow .3s;margin-bottom:20px}
+.dark-input:focus,.dark-textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,168,67,.1)}
+.dark-textarea{resize:vertical;min-height:90px}
+.code-input{font-family:'Cinzel',serif;letter-spacing:3px;text-transform:uppercase;text-align:center}
+.topic-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.topic-tag{background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.4);color:var(--arcane-bright);font-family:'Cinzel',serif;font-size:.75rem;padding:4px 12px;border-radius:20px;cursor:pointer;letter-spacing:1px}
+.btn{font-family:'Cinzel',serif;font-size:.85rem;letter-spacing:2px;text-transform:uppercase;padding:12px 28px;border-radius:8px;border:none;cursor:pointer;transition:all .3s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 4px 20px rgba(124,58,237,.4)}
+.btn-primary:hover{box-shadow:0 6px 30px rgba(124,58,237,.6);transform:translateY(-1px)}
+.btn-gold{background:linear-gradient(135deg,var(--ember),var(--gold));color:var(--void);font-weight:700;box-shadow:0 4px 20px rgba(212,168,67,.3)}
+.btn-gold:hover{box-shadow:0 6px 30px rgba(212,168,67,.5);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--silver);border:1px solid rgba(176,168,200,.3)}
+.btn-ghost:hover{border-color:var(--silver);color:var(--parchment)}
+.btn-danger{background:linear-gradient(135deg,var(--blood),var(--crimson));color:#fff;box-shadow:0 4px 20px rgba(139,26,26,.4)}
+.btn-danger:hover{box-shadow:0 6px 30px rgba(192,57,43,.5);transform:translateY(-1px)}
+.btn-sm{padding:8px 18px;font-size:.75rem}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(5,4,8,.92);z-index:100;align-items:center;justify-content:center;flex-direction:column;gap:20px}
+.loading-overlay.active{display:flex}
+.loading-rune{font-size:60px;animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-family:'Cinzel',serif;font-size:1rem;color:var(--gold);letter-spacing:3px;text-transform:uppercase;animation:flicker 2s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:.4}}
+.loading-sub{color:var(--silver);font-size:.9rem;max-width:300px;text-align:center;line-height:1.6}
+.section-title{font-family:'Cinzel',serif;font-size:.8rem;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px}
+.subject-title{font-family:'Cinzel Decorative',cursive;font-size:clamp(1.2rem,3vw,1.8rem);background:linear-gradient(135deg,var(--gold),var(--arcane-bright));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.uses-badge{display:inline-block;font-family:'Cinzel',serif;font-size:.7rem;color:var(--silver);letter-spacing:1px;background:rgba(255,255,255,.04);border:1px solid rgba(212,168,67,.15);border-radius:20px;padding:4px 12px;margin-top:8px}
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:20px 0}
+.topic-card{background:linear-gradient(160deg,rgba(26,20,42,.95),rgba(17,14,26,.95));border:1px solid rgba(212,168,67,.2);border-radius:12px;padding:20px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.topic-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--arcane-bright),transparent);opacity:0;transition:opacity .3s}
+.topic-card:hover{border-color:rgba(212,168,67,.5);transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.topic-card:hover::before,.topic-card.completed::before{opacity:1}
+.topic-card.completed{border-color:rgba(212,168,67,.5)}
+.topic-card.completed::before{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.topic-icon{font-size:28px;margin-bottom:10px}
+.topic-name{font-family:'Cinzel',serif;font-size:.95rem;color:var(--gold);margin-bottom:6px;letter-spacing:1px}
+.topic-desc{font-size:.88rem;color:var(--silver);line-height:1.5}
+.topic-steps{display:flex;align-items:center;gap:4px;margin-top:12px;flex-wrap:wrap}
+.step-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(212,168,67,.2);transition:all .3s;flex-shrink:0}
+.step-dot.done{background:var(--gold);border-color:var(--gold);box-shadow:0 0 6px rgba(212,168,67,.5)}
+.step-dot.active{background:var(--arcane-bright);border-color:var(--arcane-bright);box-shadow:0 0 6px rgba(168,85,247,.5)}
+.step-label{font-size:.65rem;color:var(--silver);letter-spacing:.5px;margin-left:4px}
+.gauntlet-card{background:linear-gradient(160deg,rgba(139,26,26,.2),rgba(10,8,16,.97));border:1px solid rgba(192,57,43,.4);border-radius:12px;padding:24px;margin-top:8px;cursor:pointer;transition:all .3s;text-align:center}
+.gauntlet-card:hover{border-color:rgba(192,57,43,.8);box-shadow:0 0 40px rgba(139,26,26,.3)}
+.gauntlet-card.locked{opacity:.5;cursor:not-allowed}
+.gauntlet-title{font-family:'Cinzel Decorative',cursive;font-size:1.2rem;color:var(--crimson);margin:8px 0 4px}
+.study-back{display:flex;align-items:center;gap:10px;margin-bottom:20px;cursor:pointer;color:var(--silver);font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;transition:color .2s;width:fit-content}
+.study-back:hover{color:var(--gold)}
+.study-card{background:linear-gradient(160deg,rgba(26,20,42,.97),rgba(10,8,16,.97));border:1px solid rgba(212,168,67,.25);border-radius:16px;padding:32px;box-shadow:0 8px 60px rgba(0,0,0,.7);position:relative;overflow:hidden}
+.study-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--arcane-bright),var(--gold),var(--arcane-bright),transparent)}
+.phase-bar{display:flex;align-items:center;gap:0;margin-bottom:28px;background:rgba(255,255,255,.03);border-radius:10px;overflow:hidden;border:1px solid rgba(212,168,67,.1)}
+.phase-step{flex:1;padding:10px 8px;text-align:center;font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:1px;text-transform:uppercase;color:var(--silver);transition:all .3s;position:relative}
+.phase-step.done{background:rgba(212,168,67,.12);color:var(--gold)}
+.phase-step.done::after{content:'✓';position:absolute;top:2px;right:4px;font-size:.6rem;color:var(--gold);opacity:.7}
+.phase-step.active{background:rgba(124,58,237,.2);color:var(--arcane-bright);font-weight:700}
+.phase-step.locked{opacity:.4}
+.phase-step-icon{display:block;font-size:1rem;margin-bottom:2px}
+.study-summary{background:rgba(212,168,67,.06);border:1px solid rgba(212,168,67,.2);border-radius:10px;padding:20px 24px;margin-bottom:20px;line-height:1.8;font-size:1rem;color:var(--parchment)}
+.study-summary-label{font-family:'Cinzel',serif;font-size:.7rem;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;display:block}
+.key-concepts-title{font-family:'Cinzel',serif;font-size:.8rem;color:var(--arcane-bright);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.concept-item{display:flex;gap:14px;padding:14px 16px;background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.15);border-radius:8px;margin-bottom:10px;transition:border-color .2s}
+.concept-item:hover{border-color:rgba(124,58,237,.3)}
+.concept-term{font-family:'Cinzel',serif;font-size:.85rem;color:var(--arcane-bright);min-width:130px;flex-shrink:0;letter-spacing:.5px;padding-top:1px}
+.concept-explanation{font-size:.92rem;color:var(--parchment);line-height:1.6}
+.focus-points-title{font-family:'Cinzel',serif;font-size:.8rem;color:var(--ember-glow);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.focus-item{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;background:rgba(201,114,42,.06);border:1px solid rgba(201,114,42,.15);border-radius:8px;margin-bottom:8px;font-size:.92rem;color:var(--parchment);line-height:1.5}
+.focus-icon{color:var(--ember-glow);flex-shrink:0;margin-top:1px}
+.game-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.game-badge{font-family:'Cinzel',serif;font-size:.8rem;color:var(--arcane-bright);letter-spacing:2px;text-transform:uppercase;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);padding:6px 14px;border-radius:20px}
+.game-area{min-height:300px}
+.game-complete{text-align:center;padding:24px 0}
+.game-complete-icon{font-size:48px;margin-bottom:12px}
+.game-complete-title{font-family:'Cinzel Decorative',cursive;font-size:1.1rem;color:var(--gold);margin-bottom:8px}
+.game-complete-sub{color:var(--silver);font-size:.95rem;margin-bottom:20px}
+.flashcard-wrap{perspective:1000px;margin:20px auto;max-width:540px;height:240px;cursor:pointer}
+.flashcard{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.flashcard.flipped{transform:rotateY(180deg)}
+.flashcard-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.flashcard-front{background:linear-gradient(160deg,rgba(42,32,64,.9),rgba(26,20,42,.9));border:1px solid rgba(124,58,237,.4)}
+.flashcard-back{background:linear-gradient(160deg,rgba(26,42,32,.9),rgba(16,26,20,.9));border:1px solid rgba(212,168,67,.4);transform:rotateY(180deg)}
+.card-label{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;opacity:.6}
+.card-front .card-label{color:var(--arcane-bright)}.card-back .card-label{color:var(--gold)}
+.card-text{font-size:1.1rem;line-height:1.6;color:var(--parchment)}
+.card-hint{font-size:.8rem;color:var(--silver);margin-top:12px;opacity:.7}
+.card-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px}
+.card-counter{font-family:'Cinzel',serif;font-size:.8rem;color:var(--silver)}
+.quiz-question{font-family:'Cinzel',serif;font-size:1.05rem;color:var(--parchment);margin-bottom:24px;line-height:1.6;padding:20px;background:rgba(255,255,255,.03);border-radius:10px;border-left:3px solid var(--arcane-bright)}
+.quiz-options{display:flex;flex-direction:column;gap:10px}
+.quiz-option{background:rgba(255,255,255,.04);border:1px solid rgba(212,168,67,.15);border-radius:8px;padding:14px 18px;cursor:pointer;transition:all .2s;font-size:.95rem;color:var(--parchment);text-align:left;font-family:'Crimson Text',serif}
+.quiz-option:hover:not(.disabled){border-color:rgba(124,58,237,.5);background:rgba(124,58,237,.1)}
+.quiz-option.correct{border-color:#22c55e;background:rgba(34,197,94,.12);color:#86efac}
+.quiz-option.wrong{border-color:var(--crimson);background:rgba(192,57,43,.12);color:#fca5a5}
+.quiz-option.disabled{cursor:not-allowed}
+.quiz-feedback{margin-top:16px;padding:14px 18px;border-radius:8px;font-size:.95rem;line-height:1.6;display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.correct{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#86efac}
+.quiz-feedback.wrong{background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.3);color:#fca5a5}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-family:'Cinzel',serif;font-size:.75rem;color:var(--silver)}
+.matching-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.match-col{display:flex;flex-direction:column;gap:8px}
+.match-label{font-family:'Cinzel',serif;font-size:.72rem;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;text-align:center}
+.match-item{padding:12px 16px;border-radius:8px;cursor:pointer;transition:all .2s;font-size:.88rem;border:1px solid rgba(212,168,67,.2);background:rgba(255,255,255,.04);color:var(--parchment);min-height:52px;display:flex;align-items:center}
+.match-item:hover:not(.matched){border-color:rgba(124,58,237,.5);background:rgba(124,58,237,.1)}
+.match-item.selected{border-color:var(--gold);background:rgba(212,168,67,.12)}
+.match-item.matched{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.1);color:#86efac;opacity:.7;cursor:default}
+.match-item.wrong-flash{border-color:var(--crimson);background:rgba(192,57,43,.12);animation:shake .4s ease}
+.battle-arena{display:flex;flex-direction:column;gap:16px}
+.battle-boss{background:linear-gradient(160deg,rgba(139,26,26,.3),rgba(26,20,42,.9));border:1px solid rgba(192,57,43,.5);border-radius:12px;padding:20px;text-align:center}
+.boss-name{font-family:'Cinzel Decorative',cursive;font-size:1.1rem;color:var(--crimson);margin-bottom:8px}
+.boss-emoji{font-size:52px;animation:bossFloat 3s ease-in-out infinite;display:block;margin-bottom:8px}
+@keyframes bossFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.boss-hp-bar{height:14px;background:rgba(255,255,255,.06);border-radius:8px;overflow:hidden;border:1px solid rgba(192,57,43,.3);margin-top:8px}
+.boss-hp-fill{height:100%;background:linear-gradient(90deg,var(--blood),var(--crimson));border-radius:8px;transition:width .6s ease;box-shadow:0 0 10px rgba(192,57,43,.5)}
+.hp-text{font-family:'Cinzel',serif;font-size:.75rem;color:var(--silver);margin-top:4px;letter-spacing:1px}
+.player-hp-row{display:flex;align-items:center;gap:10px;margin:4px 0}
+.player-hp-bar{height:8px;background:rgba(255,255,255,.06);border-radius:8px;overflow:hidden;border:1px solid rgba(34,197,94,.2);flex:1}
+.player-hp-fill{height:100%;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:8px;transition:width .4s ease}
+.battle-msg{font-family:'Cinzel',serif;font-size:.85rem;color:var(--gold);text-align:center;letter-spacing:1px;min-height:24px;margin:8px 0}
+.scramble-word{font-family:'Cinzel Decorative',cursive;font-size:2.2rem;color:var(--gold-bright);text-align:center;letter-spacing:10px;margin:20px 0;text-shadow:0 0 20px rgba(212,168,67,.4)}
+.scramble-hint{color:var(--silver);text-align:center;font-size:.95rem;margin-bottom:20px;line-height:1.5}
+.scramble-input{font-family:'Cinzel',serif;font-size:1.2rem;letter-spacing:4px;text-align:center;text-transform:uppercase}
+.scramble-result{text-align:center;margin-top:16px;font-family:'Cinzel',serif;font-size:1rem;min-height:28px}
+.blank-sentence{font-size:1.1rem;line-height:2;color:var(--parchment);margin:20px 0;text-align:center;padding:20px;background:rgba(255,255,255,.03);border-radius:10px;border-left:3px solid var(--gold)}
+.blank-options{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.blank-option{font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:1px;padding:8px 18px;border-radius:20px;border:1px solid rgba(212,168,67,.25);background:rgba(255,255,255,.04);color:var(--parchment);cursor:pointer;transition:all .2s}
+.blank-option:hover:not(.disabled){border-color:var(--gold);background:rgba(212,168,67,.1)}
+.blank-option.correct{border-color:#22c55e;background:rgba(34,197,94,.12);color:#86efac}
+.blank-option.wrong{border-color:var(--crimson);background:rgba(192,57,43,.12);color:#fca5a5}
+.blank-option.disabled{cursor:not-allowed}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.mem-card{height:80px;cursor:pointer;position:relative;perspective:600px}
+.mem-card-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .4s ease}
+.mem-card.flipped .mem-card-inner,.mem-card.matched .mem-card-inner{transform:rotateY(180deg)}
+.mem-card-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center;font-size:.78rem;line-height:1.3}
+.mem-card-front{background:linear-gradient(160deg,rgba(42,32,64,.9),rgba(26,20,42,.9));border:1px solid rgba(124,58,237,.3);color:var(--arcane-bright);font-family:'Cinzel',serif;font-size:1.2rem}
+.mem-card-back{background:linear-gradient(160deg,rgba(17,14,26,.95),rgba(26,20,42,.95));border:1px solid rgba(212,168,67,.3);color:var(--parchment);transform:rotateY(180deg);font-family:'Crimson Text',serif}
+.mem-card.matched .mem-card-back{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.08);color:#86efac}
+.mem-card.wrong-flash .mem-card-inner{animation:shake .4s ease}
+.memory-stats{display:flex;justify-content:center;gap:24px;margin-bottom:12px;font-family:'Cinzel',serif;font-size:.75rem;color:var(--silver);letter-spacing:1px}
+.bomb-wrap{text-align:center;padding:10px 0}
+.bomb-emoji{font-size:64px;display:block;margin-bottom:12px}
+.bomb-emoji.danger{animation:bombShake .3s ease infinite}
+@keyframes bombShake{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.fuse-track{height:12px;background:rgba(255,255,255,.06);border-radius:8px;overflow:hidden;border:1px solid rgba(192,57,43,.3);margin:12px 0;max-width:400px;margin-left:auto;margin-right:auto}
+.fuse-fill{height:100%;border-radius:8px;transition:width .1s linear}
+.bomb-timer{font-family:'Cinzel Decorative',cursive;font-size:2rem;margin-bottom:8px}
+.gauntlet-intro{text-align:center;padding:30px 20px}
+.gauntlet-intro h2{font-family:'Cinzel Decorative',cursive;font-size:1.5rem;color:var(--crimson);margin-bottom:12px}
+.gauntlet-skull{font-size:64px;animation:glowPulse 2s ease-in-out infinite;margin-bottom:16px}
+.gauntlet-timer{font-family:'Cinzel Decorative',cursive;font-size:2.5rem;color:var(--gold-bright);text-align:center;margin-bottom:16px;text-shadow:0 0 20px rgba(212,168,67,.5)}
+.gauntlet-progress-bar{height:6px;background:rgba(255,255,255,.06);border-radius:6px;margin-bottom:24px;overflow:hidden}
+.gauntlet-prog-fill{height:100%;background:linear-gradient(90deg,var(--crimson),var(--gold));border-radius:6px;transition:width .3s ease}
+.results-card{text-align:center;padding:30px 20px}
+.results-title{font-family:'Cinzel Decorative',cursive;font-size:1.5rem;margin-bottom:8px}
+.results-score{font-family:'Cinzel',serif;font-size:3rem;margin:16px 0}
+.results-xp{font-family:'Cinzel',serif;font-size:1rem;color:var(--gold);letter-spacing:2px;margin-bottom:24px}
+.results-breakdown{display:flex;justify-content:center;gap:24px;margin:20px 0;flex-wrap:wrap}
+.result-stat-val{font-family:'Cinzel',serif;font-size:1.4rem;color:var(--gold-bright)}
+.result-stat-lbl{font-size:.75rem;color:var(--silver);letter-spacing:1px;text-transform:uppercase}
+.toast-container{position:fixed;top:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:10px}
+.toast{background:linear-gradient(135deg,rgba(26,20,42,.97),rgba(42,32,64,.97));border:1px solid rgba(212,168,67,.4);border-radius:10px;padding:14px 18px;min-width:260px;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,.5);animation:toastIn .4s cubic-bezier(.34,1.56,.64,1) both;font-family:'Cinzel',serif;font-size:.8rem;color:var(--gold);letter-spacing:1px}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.toast-out{animation:toastOut .3s ease both}
+@keyframes toastOut{to{opacity:0;transform:translateX(40px)}}
+.toast-sub{color:var(--silver);font-family:'Crimson Text',serif;font-size:.85rem;margin-top:4px;letter-spacing:0}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--void)}::-webkit-scrollbar-thumb{background:rgba(212,168,67,.3);border-radius:3px}
+@media(max-width:600px){.card,.study-card{padding:20px}.matching-grid,.memory-grid{grid-template-columns:1fr 1fr}.xp-panel{gap:12px}.phase-step{font-size:.55rem;padding:8px 4px}.concept-item{flex-direction:column;gap:4px}.concept-term{min-width:unset}}
+</style>
+</head>
+<body>
+<div class="bg-layers"><div class="bg-stars"></div><div class="bg-fog"></div></div>
+<div class="toast-container" id="toastContainer"></div>
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-rune">🔮</div>
+  <div class="loading-text">Conjuring Knowledge...</div>
+  <div class="loading-sub" id="loadingMsg">The ancient tomes stir...</div>
+</div>
+<div class="app">
+  <div class="header">
+    <span class="header-sigil">⚔️</span>
+    <h1>The Scholar's Gauntlet</h1>
+    <div class="header-subtitle">A Grimoire of Interactive Study</div>
+  </div>
+  <div class="ornament">✦ ✧ ✦</div>
+  <div class="xp-panel">
+    <div class="level-badge" id="levelBadge">Apprentice · Lv 1</div>
+    <div class="xp-info">
+      <div class="xp-label">⚡ Experience</div>
+      <div class="xp-bar-track"><div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div></div>
+      <div class="xp-text" id="xpText">0 / 100 XP</div>
+    </div>
+    <div class="stat-gems">
+      <div class="stat-gem"><div class="stat-gem-value" id="statCorrect">0</div><div class="stat-gem-label">Correct</div></div>
+      <div class="stat-gem"><div class="stat-gem-value" id="statStreak">0</div><div class="stat-gem-label">Streak 🔥</div></div>
+      <div class="stat-gem"><div class="stat-gem-value" id="statTopics">0</div><div class="stat-gem-label">Mastered</div></div>
+    </div>
+  </div>
+  <div class="screen active" id="screenSetup">
+    <div class="card">
+      <h2>⚔️ Begin Your Gauntlet</h2>
+      <p>Enter your access code, then tell the arcane engine what to forge. It generates study material, key concepts, focus points, and 3–4 mini-games per topic — all powered by AI.</p>
+      <label class="field-label">🗝️ Access Code</label>
+      <input type="text" class="dark-input code-input" id="codeInput" placeholder="GAUNTLET-XXXX-XXXX" maxlength="18"/>
+      <label class="field-label">📖 Subject Name</label>
+      <input type="text" class="dark-input" id="subjectInput" placeholder="e.g. Networking Fundamentals, Biology 101..."/>
+      <label class="field-label">🏰 Topics (press Enter after each)</label>
+      <div class="topic-tags" id="topicTags"></div>
+      <input type="text" class="dark-input" id="topicInput" placeholder="Type a topic and press Enter..." style="margin-bottom:8px"/>
+      <p style="font-size:.85rem;color:var(--silver);margin-bottom:20px">Recommended: 3–6 topics. Add your notes in the context box below for more targeted questions.</p>
+      <label class="field-label">📜 Your Notes / Context (optional but recommended)</label>
+      <textarea class="dark-textarea" id="contextInput" placeholder="Paste your lecture notes, key terms, or anything you want focused on — the AI will use these to generate better questions..."></textarea>
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="generateHub()">✦ Forge My Grimoire</button>
+        <button class="btn btn-ghost" onclick="loadDemo()">⚗️ Try the Demo</button>
+      </div>
+    </div>
+  </div>
+  <div class="screen" id="screenHub">
+    <div style="text-align:center;margin-bottom:24px">
+      <div class="section-title">✦ Your Study Realm ✦</div>
+      <div class="subject-title" id="hubSubjectTitle"></div>
+      <div class="uses-badge" id="usesBadge"></div>
+    </div>
+    <div class="ornament-line"><span style="font-family:'Cinzel',serif;font-size:.75rem;color:var(--gold);letter-spacing:3px">CHOOSE YOUR TRIAL</span></div>
+    <div class="topic-grid" id="topicGrid"></div>
+    <div class="ornament-line"><span style="font-family:'Cinzel',serif;font-size:.75rem;color:var(--crimson);letter-spacing:3px">FINAL RECKONING</span></div>
+    <div class="gauntlet-card" id="gauntletCard" onclick="startGauntlet()">
+      <div style="font-size:40px">💀</div>
+      <div class="gauntlet-title">The Final Gauntlet</div>
+      <p style="color:var(--silver);font-size:.9rem;margin-top:6px">Face all topics at once. Timed. Merciless. <span id="gauntletLockMsg"></span></p>
+    </div>
+    <div class="btn-row" style="justify-content:center;margin-top:24px">
+      <button class="btn btn-ghost" onclick="showScreen('screenSetup')">↩ New Grimoire</button>
+    </div>
+  </div>
+  <div class="screen" id="screenStudy">
+    <div class="study-back" onclick="showScreen('screenHub')">← Return to Hub</div>
+    <div class="study-card">
+      <div id="phaseBarWrap"></div>
+      <div id="studyContent"></div>
+    </div>
+  </div>
+  <div class="screen" id="screenGauntlet">
+    <div class="study-back" onclick="showScreen('screenHub')">← Retreat</div>
+    <div class="study-card"><div id="gauntletContent"></div></div>
+  </div>
+  <div class="screen" id="screenResults">
+    <div class="study-card"><div class="results-card" id="resultsContent"></div></div>
+    <div class="btn-row" style="justify-content:center;margin-top:20px">
+      <button class="btn btn-gold" onclick="showScreen('screenHub')">↩ Return to Hub</button>
+      <button class="btn btn-ghost" onclick="showScreen('screenSetup')">🔮 New Grimoire</button>
+    </div>
+  </div>
+</div>
+<script>
+const FUNCTION_URL='/.netlify/functions/conjure';
+let S={code:'',subject:'',topics:[],content:{},xp:0,level:1,correct:0,streak:0,topicsMastered:[],topicProgress:{},currentTopic:null,usesRemaining:null};
+const LEVELS=[{min:0,max:100,title:'Apprentice'},{min:100,max:250,title:'Acolyte'},{min:250,max:500,title:'Scribe'},{min:500,max:850,title:'Arcanist'},{min:850,max:1300,title:'Conjurer'},{min:1300,max:2000,title:'Warlock'},{min:2000,max:9999,title:'Archmage'}];
+const ICONS=['🏛️','⚗️','🗡️','📜','🌑','🔮','🐉','⚡','🌿','🕯️','💎','🧿'];
+const ALL_GAMES=['flashcards','quiz','matching','battle','scramble','fillblank','memory','bomb'];
+const GAME_LABELS={flashcards:'📖 Flashcards',quiz:'⚔️ Quiz',matching:'🔗 Matching',battle:'⚔️ Battle Mode',scramble:'🔤 Word Scramble',fillblank:'🧩 Fill the Blank',memory:'🃏 Memory Match',bomb:'💣 Bomb Defusal'};
+const GAME_ICONS={flashcards:'📖',quiz:'⚔️',matching:'🔗',battle:'⚔️',scramble:'🔤',fillblank:'🧩',memory:'🃏',bomb:'💣'};
+const BOSS_ROSTER=[{name:'The Lich of Ignorance',emoji:'💀'},{name:'The Shadow Drake',emoji:'🐉'},{name:'The Void Wraith',emoji:'👻'},{name:'The Iron Golem',emoji:'🤖'},{name:'The Arcane Devourer',emoji:'🧿'},{name:'The Fallen Sage',emoji:'🧙'}];
+let topicList=[];
+let activeTimers=[];
+function clearGameTimers(){activeTimers.forEach(t=>clearInterval(t));activeTimers=[];}
+document.getElementById('topicInput').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=e.target.value.trim();if(v&&!topicList.includes(v)&&topicList.length<8){topicList.push(v);renderTags();e.target.value=''}}});
+document.getElementById('codeInput').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g,'');});
+function renderTags(){document.getElementById('topicTags').innerHTML=topicList.map((t,i)=>`<span class="topic-tag">${t} <span onclick="removeTag(${i})">✕</span></span>`).join('');}
+function removeTag(i){topicList.splice(i,1);renderTags();}
+async function generateHub(){
+  const code=document.getElementById('codeInput').value.trim(),subject=document.getElementById('subjectInput').value.trim(),context=document.getElementById('contextInput').value.trim();
+  if(!code){toast('🗝️ Code Required','Enter your access code.');return;}
+  if(!subject){toast('📖 Subject Required','Name your subject first.');return;}
+  if(!topicList.length){toast('🏰 Add Topics','Add at least one topic.');return;}
+  S.code=code;S.subject=subject;S.topics=[...topicList];
+  showLoading('The ancient tomes stir... Generating study material, key concepts, and games for each topic...');
+  try{
+    const res=await fetch(FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,subject,topics:topicList,context})});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Something went wrong.');
+    let raw=data.content,clean=raw.replace(/```json\s*/g,'').replace(/```\s*/g,'').trim();
+    clean=clean.slice(clean.indexOf('{'),clean.lastIndexOf('}')+1);
+    S.content=JSON.parse(clean);S.usesRemaining=data.usesRemaining;
+    hideLoading();buildHub();showScreen('screenHub');
+    toast('✦ Grimoire Forged!',`${topicList.length} realms await — study first, then play!`);
+  }catch(err){hideLoading();toast('⚠️ Conjuring Failed',err.message||'Please try again.');console.error(err);}
+}
+function loadDemo(){
+  S.subject='Networking Fundamentals';S.usesRemaining=null;
+  S.content={topics:{'OSI Model':{
+    summary:'The OSI Model is a 7-layer conceptual framework that standardises how different network systems communicate. Each layer has a distinct role, from raw signal transmission at the bottom to user-facing applications at the top.',
+    keyConcepts:[
+      {term:'Physical Layer',explanation:'Layer 1 — handles raw binary transmission over physical media like copper cables, fibre optic, or wireless radio signals.'},
+      {term:'Data Link Layer',explanation:'Layer 2 — responsible for node-to-node delivery using MAC addresses and frames. Ethernet and Wi-Fi operate here.'},
+      {term:'Network Layer',explanation:'Layer 3 — manages logical addressing and routing between networks. The Internet Protocol (IP) operates here.'},
+      {term:'Transport Layer',explanation:'Layer 4 — provides end-to-end communication. TCP (reliable, ordered) and UDP (fast, connectionless) operate here.'},
+      {term:'Presentation Layer',explanation:'Layer 6 — handles data format translation, compression, and encryption/decryption between applications.'},
+      {term:'Application Layer',explanation:'Layer 7 — the topmost layer, closest to the user. HTTP, FTP, DNS, SMTP all operate at this layer.'}
+    ],
+    focusPoints:['Remember OSI layers top-to-bottom with: "All People Seem To Need Data Processing"','Common exam trap: IP is Layer 3 (Network), NOT Transport — TCP/UDP are Layer 4','MAC addresses belong to Layer 2 (Data Link); IP addresses belong to Layer 3 (Network)','The Presentation Layer (6) handles encryption — not to be confused with security at other layers'],
+    flashcards:[
+      {front:'What does OSI stand for?',back:'Open Systems Interconnection — a 7-layer model standardising network communication.'},
+      {front:'Layer 1 — Physical',back:'Raw bit transmission over physical media (cables, voltage, wireless signals).'},
+      {front:'Layer 3 — Network',back:'Logical addressing (IP) and routing packets between networks.'},
+      {front:'Layer 4 — Transport',back:'End-to-end communication. TCP (reliable) and UDP (fast) operate here.'},
+      {front:'Layer 7 — Application',back:'HTTP, FTP, DNS, SMTP — user-facing protocols.'},
+      {front:'Layer 2 — Data Link',back:'MAC addressing, frames, and local network delivery. Ethernet lives here.'}
+    ],
+    quiz:[
+      {question:'Which OSI layer handles routing packets between networks?',options:['A) Data Link','B) Transport','C) Network','D) Session'],correct:2,explanation:'Layer 3 (Network) handles logical addressing and routing using IP.'},
+      {question:'TCP and UDP operate at which layer?',options:['A) Network','B) Transport','C) Session','D) Application'],correct:1,explanation:'Layer 4 (Transport) provides end-to-end communication via TCP and UDP.'},
+      {question:'Which layer handles encryption and data format conversion?',options:['A) Session','B) Application','C) Presentation','D) Transport'],correct:2,explanation:'Layer 6 (Presentation) handles translation, encryption, and compression.'},
+      {question:'MAC addresses are used at which layer?',options:['A) Physical','B) Network','C) Data Link','D) Transport'],correct:2,explanation:'Layer 2 (Data Link) uses MAC addresses for local device identification.'},
+      {question:'What does "All People Seem To Need Data Processing" represent?',options:['A) Bottom-to-top OSI','B) Top-to-bottom OSI','C) TCP/IP model','D) Network topologies'],correct:1,explanation:'Application, Presentation, Session, Transport, Network, Data Link, Physical — top to bottom.'}
+    ],
+    matching:[
+      {term:'Physical Layer',definition:'Raw bit transmission over cables'},
+      {term:'Network Layer',definition:'IP addressing and packet routing'},
+      {term:'Transport Layer',definition:'TCP/UDP — end-to-end reliability'},
+      {term:'Application Layer',definition:'HTTP, DNS, FTP — user protocols'},
+      {term:'Data Link Layer',definition:'MAC addresses and local frames'}
+    ]
+  },'Subnetting':{
+    summary:'Subnetting divides a large IP network into smaller, more manageable sub-networks using subnet masks. It improves network performance, security, and efficient use of limited IP address space.',
+    keyConcepts:[
+      {term:'Subnet Mask',explanation:'A 32-bit number that separates the network portion from the host portion of an IP address. Written in dotted decimal (e.g. 255.255.255.0) or CIDR (e.g. /24).'},
+      {term:'CIDR Notation',explanation:'Classless Inter-Domain Routing — expresses subnet masks as a prefix length. /24 means 24 bits are used for the network, leaving 8 for hosts.'},
+      {term:'Network Address',explanation:'The first address in any subnet. It identifies the network itself and CANNOT be assigned to a host.'},
+      {term:'Broadcast Address',explanation:'The last address in any subnet. Used to send data to ALL hosts on that subnet simultaneously — also cannot be assigned to a host.'},
+      {term:'Usable Hosts',explanation:'Total addresses in the subnet minus 2 (network address + broadcast address). A /24 has 256 total but only 254 usable.'},
+      {term:'/30 Subnet',explanation:'Has 4 total addresses and only 2 usable. Used specifically for point-to-point links between two routers.'}
+    ],
+    focusPoints:['Always subtract 2 from total addresses for usable hosts (network address + broadcast address)','Formula: 2^(host bits) = total addresses. /25 has 7 host bits → 2^7 = 128 total → 126 usable','Common trap: /24 gives 254 usable hosts, NOT 256 — don\'t forget to subtract 2','Point-to-point router links always use /30 because only 2 IPs are needed'],
+    flashcards:[
+      {front:'What is a subnet mask?',back:'A 32-bit number that divides an IP address into network and host portions.'},
+      {front:'What does /24 mean in CIDR?',back:'24 bits for the network portion, leaving 8 bits for hosts — giving 254 usable addresses.'},
+      {front:'Usable hosts in a /30?',back:'2 usable hosts (4 total addresses minus network and broadcast).'},
+      {front:'What is the broadcast address?',back:'The last IP in a subnet — used to send data to all hosts. It is not assignable.'},
+      {front:'What is the network address?',back:'The first IP in a subnet — it identifies the network itself and cannot be assigned to any host.'},
+      {front:'Subnet mask for /24?',back:'255.255.255.0'}
+    ],
+    quiz:[
+      {question:'Usable hosts in a /25 subnet?',options:['A) 128','B) 126','C) 254','D) 64'],correct:1,explanation:'/25 = 128 total addresses. Subtract network and broadcast = 126 usable hosts.'},
+      {question:'Dotted decimal form of /24?',options:['A) 255.255.0.0','B) 255.0.0.0','C) 255.255.255.0','D) 255.255.255.128'],correct:2,explanation:'/24 = 24 bits of 1s = 255.255.255.0'},
+      {question:'Which is NOT assignable in 192.168.1.0/24?',options:['A) 192.168.1.1','B) 192.168.1.100','C) 192.168.1.254','D) 192.168.1.255'],correct:3,explanation:'.255 is the broadcast address — never assignable to any host.'},
+      {question:'What does CIDR stand for?',options:['A) Classless Inter-Domain Routing','B) Class-based IP Data Routing','C) Common Internet Data Registry','D) Central IP Domain Routing'],correct:0,explanation:'Classless Inter-Domain Routing — replaced the old classful networking system.'},
+      {question:'A /30 is used for?',options:['A) Large office networks','B) Point-to-point router links','C) Server farms','D) Wireless networks'],correct:1,explanation:'/30 = 2 usable IPs — perfect for connecting two routers directly.'}
+    ],
+    matching:[
+      {term:'/24',definition:'254 usable host addresses'},
+      {term:'Broadcast address',definition:'Last IP — sends to all hosts'},
+      {term:'Network address',definition:'First IP — not assignable'},
+      {term:'Subnet mask',definition:'Identifies network vs host bits'},
+      {term:'/30',definition:'2 usable IPs for point-to-point'}
+    ]
+  }}};
+  topicList=['OSI Model','Subnetting'];renderTags();
+  document.getElementById('subjectInput').value='Networking Fundamentals';
+  buildHub();showScreen('screenHub');
+  toast('⚗️ Demo Loaded!','Read the study material first — then the games unlock!');
+}
+function buildHub(){
+  document.getElementById('hubSubjectTitle').textContent=S.subject;
+  const badge=document.getElementById('usesBadge');
+  badge.textContent=S.usesRemaining!==null?`✦ ${S.usesRemaining} generations remaining`:'';
+  const topics=Object.keys(S.content.topics||{});S.topics=topics;
+  topics.forEach(name=>{
+    if(!S.topicProgress[name]){
+      const count=3+Math.floor(Math.random()*2);
+      const games=[...ALL_GAMES].sort(()=>Math.random()-.5).slice(0,count);
+      S.topicProgress[name]={phase:0,games,done:[]};
+    }
+  });
+  document.getElementById('topicGrid').innerHTML=topics.map((name,i)=>{
+    const mastered=S.topicsMastered.includes(name);
+    const prog=S.topicProgress[name]||{phase:0,games:[],done:[]};
+    const totalSteps=1+prog.games.length;
+    const dots=Array.from({length:totalSteps},(_,idx)=>{
+      let cls='step-dot';
+      if(idx<prog.phase)cls+=' done';
+      else if(idx===prog.phase&&!mastered)cls+=' active';
+      return `<div class="${cls}" title="${idx===0?'Study Material':GAME_LABELS[prog.games[idx-1]]||''}"></div>`;
+    }).join('');
+    return `<div class="topic-card ${mastered?'completed':''}" onclick="openTopic('${name.replace(/'/g,"\\'")}')">
+      <div class="topic-icon">${ICONS[i%ICONS.length]}</div>
+      <div class="topic-name">${name}</div>
+      <div class="topic-desc">${(S.content.topics[name].summary||'').slice(0,100)}...</div>
+      <div class="topic-steps">${dots}<span class="step-label">${mastered?'✓ Complete':`${prog.phase}/${totalSteps} steps`}</span></div>
+    </div>`;
+  }).join('');
+  updateGauntletLock();
+}
+function updateGauntletLock(){
+  const ok=S.topicsMastered.length>=2;
+  document.getElementById('gauntletCard').classList.toggle('locked',!ok);
+  document.getElementById('gauntletLockMsg').textContent=ok?'You have proven yourself. Enter if you dare.':`Complete at least 2 topics. (${S.topicsMastered.length}/2)`;
+}
+function openTopic(name){S.currentTopic=name;showScreen('screenStudy');renderCurrentPhase();}
+function renderCurrentPhase(){
+  const prog=S.topicProgress[S.currentTopic];
+  renderPhaseBar(prog.phase,1+prog.games.length,prog.games);
+  if(prog.phase===0)renderStudyMaterial();
+  else renderGame(prog.games[prog.phase-1]);
+}
+function renderPhaseBar(cur,total,games){
+  const steps=[{icon:'📚',label:'Study'},...games.map(g=>({icon:GAME_ICONS[g]||'🎮',label:GAME_LABELS[g]?.split(' ').slice(1).join(' ')||g}))];
+  document.getElementById('phaseBarWrap').innerHTML=`<div class="phase-bar">${steps.map((s,i)=>{let cls='phase-step';if(i<cur)cls+=' done';else if(i===cur)cls+=' active';else cls+=' locked';return `<div class="${cls}"><span class="phase-step-icon">${i<cur?'✓':s.icon}</span>${s.label}</div>`;}).join('')}</div>`;
+}
+function renderStudyMaterial(){
+  const data=S.content.topics[S.currentTopic];
+  const concepts=(data.keyConcepts||[]).map(c=>`<div class="concept-item"><div class="concept-term">${c.term}</div><div class="concept-explanation">${c.explanation}</div></div>`).join('');
+  const focusPoints=(data.focusPoints||[]).map(f=>`<div class="focus-item"><span class="focus-icon">⚡</span><span>${f}</span></div>`).join('');
+  document.getElementById('studyContent').innerHTML=`
+    <div style="margin-bottom:20px">
+      <div class="section-title" style="margin-bottom:4px">✦ ${S.currentTopic}</div>
+      <div style="font-family:'Cinzel',serif;font-size:.7rem;color:var(--silver);letter-spacing:2px">STUDY MATERIAL — READ BEFORE PLAYING</div>
+    </div>
+    <div class="study-summary"><span class="study-summary-label">📖 Overview</span>${data.summary||''}</div>
+    ${concepts?`<div style="margin-bottom:20px"><div class="key-concepts-title">🔑 Key Concepts</div>${concepts}</div>`:''}
+    ${focusPoints?`<div><div class="focus-points-title">⚡ What to Focus On</div>${focusPoints}</div>`:''}
+    <div class="btn-row" style="justify-content:center;margin-top:28px">
+      <button class="btn btn-gold" onclick="advancePhase()">✦ Ready — Start Games →</button>
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('screenHub')">← Back</button>
+    </div>`;
+}
+function advancePhase(){
+  const prog=S.topicProgress[S.currentTopic];
+  prog.phase++;
+  const totalSteps=1+prog.games.length;
+  if(prog.phase>=totalSteps){
+    if(!S.topicsMastered.includes(S.currentTopic)){
+      S.topicsMastered.push(S.currentTopic);
+      document.getElementById('statTopics').textContent=S.topicsMastered.length;
+      addXP(80);toast('🏆 Topic Mastered!',`${S.currentTopic} complete! +80 XP`);
+    }
+    buildHub();showScreen('screenHub');
+  }else{
+    clearGameTimers();window.scrollTo({top:0,behavior:'smooth'});renderCurrentPhase();
+  }
+}
+function renderGame(game){
+  const prog=S.topicProgress[S.currentTopic];
+  document.getElementById('studyContent').innerHTML=`
+    <div class="game-header">
+      <div><div class="section-title" style="margin-bottom:2px">✦ ${S.currentTopic}</div><div style="font-family:'Cinzel',serif;font-size:.65rem;color:var(--silver);letter-spacing:2px">GAME ${prog.phase} OF ${prog.games.length}</div></div>
+      <div class="game-badge">${GAME_LABELS[game]||game}</div>
+    </div>
+    <div class="game-area" id="gameArea"></div>`;
+  if(game==='flashcards')renderFlashcards();
+  else if(game==='quiz')renderQuiz();
+  else if(game==='matching')renderMatching();
+  else if(game==='battle')renderBattle();
+  else if(game==='scramble')renderScramble();
+  else if(game==='fillblank')renderFillBlank();
+  else if(game==='memory')renderMemory();
+  else if(game==='bomb')renderBomb();
+}
+function showGameComplete(icon,title,sub,xp){
+  if(xp>0)addXP(xp);
+  const prog=S.topicProgress[S.currentTopic];
+  const isLast=prog.phase>=prog.games.length;
+  document.getElementById('gameArea').innerHTML=`
+    <div style="text-align:center;padding:24px 0">
+      <div style="font-size:48px;margin-bottom:12px">${icon}</div>
+      <div style="font-family:'Cinzel Decorative',cursive;font-size:1.1rem;color:var(--gold);margin-bottom:8px">${title}</div>
+      <div style="color:var(--silver);font-size:.95rem;margin-bottom:20px">${sub}${xp>0?` · +${xp} XP`:''}</div>
+      <button class="btn btn-gold" onclick="advancePhase()">${isLast?'✦ Complete Topic →':'✦ Next Game →'}</button>
+    </div>`;
+}
+// FLASHCARDS
+let fcIndex=0,fcFlipped=false;
+function renderFlashcards(){fcIndex=0;fcFlipped=false;renderFC();}
+function renderFC(){
+  const cards=S.content.topics[S.currentTopic]?.flashcards||[];const c=cards[fcIndex];
+  document.getElementById('gameArea').innerHTML=`
+    <div style="text-align:center;margin-bottom:12px;font-family:'Cinzel',serif;font-size:.8rem;color:var(--silver)">Click the card to reveal the answer</div>
+    <div class="flashcard-wrap" onclick="flipFC()"><div class="flashcard" id="flashcard">
+      <div class="flashcard-face flashcard-front card-front"><div class="card-label">Question / Term</div><div class="card-text">${c.front}</div><div class="card-hint">Click to reveal ↓</div></div>
+      <div class="flashcard-face flashcard-back card-back"><div class="card-label">Answer</div><div class="card-text">${c.back}</div></div>
+    </div></div>
+    <div class="card-nav">
+      <button class="btn btn-ghost btn-sm" onclick="navFC(-1,event)">← Prev</button>
+      <div class="card-counter">${fcIndex+1} / ${cards.length}</div>
+      <button class="btn btn-ghost btn-sm" onclick="navFC(1,event)">Next →</button>
+    </div>
+    <div style="text-align:center;margin-top:20px"><button class="btn btn-primary btn-sm" onclick="showGameComplete('📖','Cards Reviewed!','All flashcards studied.',20)">✦ Done Reviewing</button></div>`;
+  fcFlipped=false;
+}
+function flipFC(){fcFlipped=!fcFlipped;document.getElementById('flashcard').classList.toggle('flipped',fcFlipped);}
+function navFC(dir,e){e.stopPropagation();const cards=S.content.topics[S.currentTopic]?.flashcards||[];fcIndex=(fcIndex+dir+cards.length)%cards.length;renderFC();}
+// QUIZ
+let quizIndex=0,quizCorrect=0,quizAnswered=false;
+function renderQuiz(){quizIndex=0;quizCorrect=0;renderQ();}
+function renderQ(){
+  const qs=S.content.topics[S.currentTopic]?.quiz||[];
+  if(quizIndex>=qs.length){const pct=Math.round((quizCorrect/qs.length)*100);S.correct+=quizCorrect;document.getElementById('statCorrect').textContent=S.correct;showGameComplete(pct>=80?'🏆':pct>=60?'⚔️':'📜',pct>=80?'Masterful!':pct>=60?'Worthy Effort':'Keep Going',`${quizCorrect}/${qs.length} correct`,quizCorrect*15);return;}
+  const q=qs[quizIndex];quizAnswered=false;
+  document.getElementById('gameArea').innerHTML=`
+    <div class="quiz-meta"><span>Q${quizIndex+1}/${qs.length}</span><span>✓ ${quizCorrect}</span></div>
+    <div class="quiz-question">${q.question}</div>
+    <div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" onclick="answerQ(${i},${q.correct},this)">${o}</button>`).join('')}</div>
+    <div class="quiz-feedback" id="qFeedback"></div>
+    <div style="margin-top:16px;display:none" id="qNext"><button class="btn btn-primary btn-sm" onclick="nextQ()">Next →</button></div>`;
+}
+function answerQ(chosen,correct,btn){
+  if(quizAnswered)return;quizAnswered=true;
+  const qs=S.content.topics[S.currentTopic]?.quiz||[];
+  document.querySelectorAll('.quiz-option').forEach(b=>b.classList.add('disabled'));
+  document.querySelectorAll('.quiz-option')[correct].classList.add('correct');
+  const fb=document.getElementById('qFeedback');fb.classList.add('show');
+  if(chosen===correct){btn.classList.add('correct');quizCorrect++;S.streak++;document.getElementById('statStreak').textContent=S.streak;fb.classList.add('correct');fb.textContent=`✓ Correct! ${qs[quizIndex].explanation}`;addXP(15);toast('⚡ +15 XP','Correct!');}
+  else{btn.classList.add('wrong');S.streak=0;document.getElementById('statStreak').textContent=0;fb.classList.add('wrong');fb.textContent=`✗ Not quite. ${qs[quizIndex].explanation}`;}
+  document.getElementById('qNext').style.display='block';
+}
+function nextQ(){quizIndex++;renderQ();}
+// MATCHING
+let matchSelected=null,matchedPairs=0;
+function renderMatching(){
+  const pairs=S.content.topics[S.currentTopic]?.matching||[];matchSelected=null;matchedPairs=0;
+  const terms=[...pairs].sort(()=>Math.random()-.5),defs=[...pairs].sort(()=>Math.random()-.5);
+  document.getElementById('gameArea').innerHTML=`
+    <div style="font-family:'Cinzel',serif;font-size:.8rem;color:var(--silver);margin-bottom:16px;text-align:center">Match each term to its definition</div>
+    <div class="matching-grid">
+      <div class="match-col"><div class="match-label">Terms</div>${terms.map(p=>`<div class="match-item" data-val="${p.term}" data-type="term" onclick="selectMatch(this)">${p.term}</div>`).join('')}</div>
+      <div class="match-col"><div class="match-label">Definitions</div>${defs.map(p=>`<div class="match-item" data-val="${p.term}" data-type="def" onclick="selectMatch(this)">${p.definition}</div>`).join('')}</div>
+    </div><div id="matchResult" style="text-align:center;margin-top:16px"></div>`;
+}
+function selectMatch(el){
+  if(el.classList.contains('matched'))return;
+  if(!matchSelected){document.querySelectorAll('.match-item.selected').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');matchSelected=el;return;}
+  if(el===matchSelected){el.classList.remove('selected');matchSelected=null;return;}
+  if(el.dataset.type===matchSelected.dataset.type){document.querySelectorAll('.match-item.selected').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');matchSelected=el;return;}
+  const tEl=matchSelected.dataset.type==='term'?matchSelected:el,dEl=matchSelected.dataset.type==='def'?matchSelected:el;
+  if(tEl.dataset.val===dEl.dataset.val){
+    tEl.classList.remove('selected');dEl.classList.remove('selected');tEl.classList.add('matched');dEl.classList.add('matched');matchedPairs++;addXP(10);toast('🔗 +10 XP','Correct match!');
+    const pairs=S.content.topics[S.currentTopic]?.matching||[];
+    if(matchedPairs===pairs.length)setTimeout(()=>showGameComplete('🔗','All Matched!',`${pairs.length} pairs found`,0),400);
+  }else{tEl.classList.add('wrong-flash');dEl.classList.add('wrong-flash');S.streak=0;document.getElementById('statStreak').textContent=0;setTimeout(()=>{tEl.classList.remove('wrong-flash','selected');dEl.classList.remove('wrong-flash','selected');},500);}
+  matchSelected=null;
+}
+// BATTLE
+let bossHP=0,bossMaxHP=0,playerHP=0,playerMaxHP=100,battleQs=[],battleIdx=0,battleAnswered=false,currentBoss=null;
+function renderBattle(){
+  const qs=S.content.topics[S.currentTopic]?.quiz||[];battleQs=[...qs].sort(()=>Math.random()-.5);
+  battleIdx=0;battleAnswered=false;currentBoss=BOSS_ROSTER[Math.floor(Math.random()*BOSS_ROSTER.length)];
+  bossMaxHP=battleQs.length*25;bossHP=bossMaxHP;playerHP=playerMaxHP=100;renderBattleRound();
+}
+function renderBattleRound(){
+  if(bossHP<=0){showGameComplete('🏆','Boss Defeated!',`You slew ${currentBoss.name}!`,80);return;}
+  if(playerHP<=0){showGameComplete('💀','Defeated...',`${currentBoss.name} claims you.`,0);return;}
+  if(battleIdx>=battleQs.length){showGameComplete('⚔️','Battle Survived!','You endured the fight.',40);return;}
+  const q=battleQs[battleIdx];battleAnswered=false;
+  document.getElementById('gameArea').innerHTML=`
+    <div class="battle-arena">
+      <div class="battle-boss"><div class="boss-name">${currentBoss.name}</div><span class="boss-emoji">${currentBoss.emoji}</span>
+        <div class="boss-hp-bar"><div class="boss-hp-fill" id="bossHPFill" style="width:${(bossHP/bossMaxHP)*100}%"></div></div>
+        <div class="hp-text" id="bossHPText">💀 ${bossHP} / ${bossMaxHP} HP</div></div>
+      <div class="player-hp-row"><span style="font-family:'Cinzel',serif;font-size:.7rem;color:var(--silver)">YOUR HP</span>
+        <div class="player-hp-bar"><div class="player-hp-fill" id="playerHPFill" style="width:${(playerHP/playerMaxHP)*100}%"></div></div>
+        <span style="font-family:'Cinzel',serif;font-size:.7rem;color:#86efac" id="playerHPText">❤️ ${playerHP}</span></div>
+      <div class="battle-msg" id="battleMsg">⚔️ Answer to deal damage!</div>
+      <div class="quiz-question">${q.question}</div>
+      <div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" onclick="answerBattle(${i},${q.correct},this)">${o}</button>`).join('')}</div>
+      <div class="quiz-feedback" id="bFeedback"></div>
+      <div style="margin-top:16px;display:none" id="bNext"><button class="btn btn-danger btn-sm" onclick="battleIdx++;renderBattleRound()">⚔️ Next Strike</button></div>
+    </div>`;
+}
+function answerBattle(chosen,correct,btn){
+  if(battleAnswered)return;battleAnswered=true;
+  document.querySelectorAll('.quiz-option').forEach(b=>b.classList.add('disabled'));
+  document.querySelectorAll('.quiz-option')[correct].classList.add('correct');
+  const fb=document.getElementById('bFeedback');fb.classList.add('show');const msg=document.getElementById('battleMsg');
+  if(chosen===correct){
+    btn.classList.add('correct');bossHP=Math.max(0,bossHP-25);S.streak++;document.getElementById('statStreak').textContent=S.streak;
+    document.getElementById('bossHPFill').style.width=`${(bossHP/bossMaxHP)*100}%`;document.getElementById('bossHPText').textContent=`💀 ${bossHP} / ${bossMaxHP} HP`;
+    fb.classList.add('correct');fb.textContent=`⚔️ 25 damage! ${battleQs[battleIdx].explanation}`;msg.textContent=bossHP<=0?'💥 The boss falls!':'⚡ Critical hit!';addXP(20);
+  }else{
+    btn.classList.add('wrong');playerHP=Math.max(0,playerHP-20);S.streak=0;document.getElementById('statStreak').textContent=0;
+    document.getElementById('playerHPFill').style.width=`${(playerHP/playerMaxHP)*100}%`;document.getElementById('playerHPText').textContent=`❤️ ${playerHP}`;
+    fb.classList.add('wrong');fb.textContent=`💔 ${currentBoss.name} strikes for 20 damage!`;msg.textContent='🛡️ Guard yourself!';
+  }
+  if(bossHP<=0||playerHP<=0)document.getElementById('bNext').innerHTML=`<button class="btn btn-gold btn-sm" onclick="renderBattleRound()">See Result</button>`;
+  document.getElementById('bNext').style.display='block';
+}
+// SCRAMBLE
+let scrambleList=[],scrambleIdx=0,scrambleCorrect=0;
+function renderScramble(){const cards=S.content.topics[S.currentTopic]?.flashcards||[];scrambleList=[...cards].sort(()=>Math.random()-.5).slice(0,5);scrambleIdx=0;scrambleCorrect=0;renderScrambleRound();}
+function scrambleWord(w){return w.split('').sort(()=>Math.random()-.5).join('');}
+function renderScrambleRound(){
+  if(scrambleIdx>=scrambleList.length){showGameComplete('🔤','Unscrambled!',`${scrambleCorrect}/${scrambleList.length} correct`,scrambleCorrect*20);return;}
+  const card=scrambleList[scrambleIdx];const answer=card.front.toLowerCase().trim();
+  let scrambled=scrambleWord(card.front.toUpperCase()),tries=0;
+  while(scrambled===card.front.toUpperCase()&&card.front.length>1&&tries<10){scrambled=scrambleWord(card.front.toUpperCase());tries++;}
+  const safeAns=answer.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"');
+  document.getElementById('gameArea').innerHTML=`
+    <div class="quiz-meta"><span>Word ${scrambleIdx+1}/${scrambleList.length}</span><span>✓ ${scrambleCorrect}</span></div>
+    <div style="font-family:'Cinzel',serif;font-size:.85rem;color:var(--silver);text-align:center;margin-bottom:8px">Unscramble the term:</div>
+    <div class="scramble-word">${scrambled}</div>
+    <div class="scramble-hint">Hint: ${card.back.slice(0,70)}${card.back.length>70?'...':''}</div>
+    <input class="dark-input scramble-input" id="scrambleAns" placeholder="TYPE YOUR ANSWER" onkeydown="if(event.key==='Enter')checkScramble('${safeAns}')"/>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-gold btn-sm" onclick="checkScramble('${safeAns}')">✦ Submit</button>
+      <button class="btn btn-ghost btn-sm" onclick="skipScramble()">Skip →</button>
+    </div><div class="scramble-result" id="scrambleResult"></div>`;
+  setTimeout(()=>{const el=document.getElementById('scrambleAns');if(el)el.focus();},100);
+}
+function checkScramble(answer){
+  const inp=document.getElementById('scrambleAns');if(!inp)return;
+  const val=inp.value.toLowerCase().trim(),res=document.getElementById('scrambleResult');
+  if(val===answer){scrambleCorrect++;S.streak++;document.getElementById('statStreak').textContent=S.streak;addXP(20);res.innerHTML=`<span style="color:#86efac;font-family:'Cinzel',serif">✓ Correct! +20 XP</span>`;toast('🔤 +20 XP','Unscrambled!');setTimeout(()=>{scrambleIdx++;renderScrambleRound();},1200);}
+  else{S.streak=0;document.getElementById('statStreak').textContent=0;res.innerHTML=`<span style="color:#fca5a5;font-family:'Cinzel',serif">✗ Not quite. Try again!</span>`;inp.value='';inp.focus();}
+}
+function skipScramble(){scrambleIdx++;renderScrambleRound();}
+// FILL BLANK
+let blankList=[],blankIdx=0,blankCorrect=0,blankAnswered=false;
+function renderFillBlank(){const cards=S.content.topics[S.currentTopic]?.flashcards||[];blankList=[...cards].sort(()=>Math.random()-.5).slice(0,5);blankIdx=0;blankCorrect=0;renderBlankRound();}
+function renderBlankRound(){
+  if(blankIdx>=blankList.length){showGameComplete('🧩','Blanks Filled!',`${blankCorrect}/${blankList.length} correct`,blankCorrect*18);return;}
+  blankAnswered=false;const card=blankList[blankIdx];const correct=card.front;
+  const others=blankList.filter((_,i)=>i!==blankIdx).map(c=>c.front);
+  const options=[correct,...others.sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+  const safeC=correct.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"');
+  document.getElementById('gameArea').innerHTML=`
+    <div class="quiz-meta"><span>Q${blankIdx+1}/${blankList.length}</span><span>✓ ${blankCorrect}</span></div>
+    <div style="font-family:'Cinzel',serif;font-size:.85rem;color:var(--silver);text-align:center;margin-bottom:12px">Fill in the blank:</div>
+    <div class="blank-sentence">"${card.back.replace(correct,`<span style="background:rgba(124,58,237,.2);border-bottom:2px solid var(--arcane-bright);padding:2px 8px;border-radius:4px">________</span>`)}"</div>
+    <div class="blank-options">${options.map(o=>`<button class="blank-option" onclick="answerBlank('${o.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"')}','${safeC}',this)">${o}</button>`).join('')}</div>
+    <div class="quiz-feedback" id="blankFeedback"></div>
+    <div style="margin-top:16px;display:none" id="blankNext"><button class="btn btn-primary btn-sm" onclick="blankIdx++;renderBlankRound()">Next →</button></div>`;
+}
+function answerBlank(chosen,correct,btn){
+  if(blankAnswered)return;blankAnswered=true;
+  document.querySelectorAll('.blank-option').forEach(b=>b.classList.add('disabled'));
+  const fb=document.getElementById('blankFeedback');fb.classList.add('show');
+  if(chosen===correct){btn.classList.add('correct');blankCorrect++;S.streak++;document.getElementById('statStreak').textContent=S.streak;fb.classList.add('correct');fb.textContent=`✓ Correct! "${correct}" fits perfectly.`;addXP(18);toast('🧩 +18 XP','Blank filled!');}
+  else{btn.classList.add('wrong');S.streak=0;document.getElementById('statStreak').textContent=0;document.querySelectorAll('.blank-option').forEach(b=>{if(b.textContent===correct)b.classList.add('correct');});fb.classList.add('wrong');fb.textContent=`✗ The answer was "${correct}".`;}
+  document.getElementById('blankNext').style.display='block';
+}
+// MEMORY
+let memCards=[],memFlipped=[],memMatched=0,memLocked=false,memMoves=0;
+function renderMemory(){
+  const pairs=S.content.topics[S.currentTopic]?.matching||[];const usePairs=pairs.slice(0,4);
+  memCards=[];memFlipped=[];memMatched=0;memLocked=false;memMoves=0;
+  usePairs.forEach((p,i)=>{memCards.push({id:i*2,val:p.term,type:'term',pairId:i});memCards.push({id:i*2+1,val:p.definition,type:'def',pairId:i});});
+  memCards.sort(()=>Math.random()-.5);renderMemoryGrid();
+}
+function renderMemoryGrid(){
+  document.getElementById('gameArea').innerHTML=`
+    <div class="memory-stats"><span>🃏 Moves: <span id="memMoves">${memMoves}</span></span><span>✓ Pairs: ${memMatched}/${memCards.length/2}</span></div>
+    <div style="font-family:'Cinzel',serif;font-size:.8rem;color:var(--silver);text-align:center;margin-bottom:12px">Find matching term + definition pairs</div>
+    <div class="memory-grid" id="memGrid">${memCards.map((c,i)=>`<div class="mem-card${c.matched?' flipped matched':''}" id="mc${i}" onclick="flipMemCard(${i})"><div class="mem-card-inner"><div class="mem-card-face mem-card-front">🔮</div><div class="mem-card-face mem-card-back">${c.val}</div></div></div>`).join('')}</div>
+    <div id="memResult" style="text-align:center;margin-top:16px"></div>`;
+}
+function flipMemCard(i){
+  if(memLocked||memFlipped.includes(i)||memCards[i].matched)return;
+  memFlipped.push(i);document.getElementById(`mc${i}`).classList.add('flipped');
+  if(memFlipped.length===2){
+    memMoves++;document.getElementById('memMoves').textContent=memMoves;memLocked=true;
+    const[a,b]=memFlipped;
+    if(memCards[a].pairId===memCards[b].pairId){
+      memCards[a].matched=true;memCards[b].matched=true;memMatched++;
+      document.getElementById(`mc${a}`).classList.add('matched');document.getElementById(`mc${b}`).classList.add('matched');
+      memFlipped=[];memLocked=false;addXP(12);toast('🃏 +12 XP','Match found!');
+      if(memMatched===memCards.length/2)setTimeout(()=>showGameComplete('🃏','All Matched!',`${memMatched} pairs in ${memMoves} moves`,0),400);
+    }else{
+      document.getElementById(`mc${a}`).classList.add('wrong-flash');document.getElementById(`mc${b}`).classList.add('wrong-flash');
+      S.streak=0;document.getElementById('statStreak').textContent=0;
+      setTimeout(()=>{document.getElementById(`mc${a}`)?.classList.remove('flipped','wrong-flash');document.getElementById(`mc${b}`)?.classList.remove('flipped','wrong-flash');memFlipped=[];memLocked=false;},900);
+    }
+  }
+}
+// BOMB
+let bombQs=[],bombIdx=0,bombCorrect=0,bombAnswered=false;
+function renderBomb(){const qs=S.content.topics[S.currentTopic]?.quiz||[];bombQs=[...qs].sort(()=>Math.random()-.5);bombIdx=0;bombCorrect=0;renderBombRound();}
+function renderBombRound(){
+  clearGameTimers();
+  if(bombIdx>=bombQs.length){showGameComplete(bombCorrect>=4?'🏅':'💣',bombCorrect>=4?'All Defused!':'Some Detonated...',`${bombCorrect}/${bombQs.length} defused`,bombCorrect*22);return;}
+  const q=bombQs[bombIdx];bombAnswered=false;let bombTime=15;
+  document.getElementById('gameArea').innerHTML=`
+    <div class="bomb-wrap"><span class="bomb-emoji" id="bombEmoji">💣</span><div class="bomb-timer" id="bombTimer" style="color:var(--gold-bright)">0:15</div>
+      <div class="fuse-track"><div class="fuse-fill" id="fuseFill" style="width:100%;background:linear-gradient(90deg,#16a34a,#22c55e)"></div></div></div>
+    <div class="quiz-meta"><span>Bomb ${bombIdx+1}/${bombQs.length}</span><span>💣 Defused: ${bombCorrect}</span></div>
+    <div class="quiz-question">${q.question}</div>
+    <div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" onclick="answerBomb(${i},${q.correct},this)">${o}</button>`).join('')}</div>
+    <div class="quiz-feedback" id="bombFeedback"></div>
+    <div style="margin-top:16px;display:none" id="bombNext"><button class="btn btn-danger btn-sm" onclick="bombIdx++;renderBombRound()">Next Bomb →</button></div>`;
+  const t=setInterval(()=>{
+    bombTime-=0.1;const el=document.getElementById('bombTimer'),fuse=document.getElementById('fuseFill'),emoji=document.getElementById('bombEmoji');
+    if(!el){clearInterval(t);return;}
+    const pct=Math.max(0,(bombTime/15)*100);
+    el.textContent=`0:${String(Math.ceil(bombTime)).padStart(2,'0')}`;
+    el.style.color=bombTime<5?'var(--crimson)':bombTime<8?'var(--ember-glow)':'var(--gold-bright)';
+    fuse.style.width=pct+'%';fuse.style.background=bombTime<5?'linear-gradient(90deg,var(--blood),var(--crimson))':bombTime<8?'linear-gradient(90deg,var(--ember),var(--gold))':'linear-gradient(90deg,#16a34a,#22c55e)';
+    if(bombTime<5&&emoji)emoji.classList.add('danger');
+    if(bombTime<=0){clearInterval(t);if(!bombAnswered){bombAnswered=true;document.querySelectorAll('.quiz-option').forEach(b=>b.classList.add('disabled'));document.querySelectorAll('.quiz-option')[q.correct].classList.add('correct');const emoji2=document.getElementById('bombEmoji');if(emoji2)emoji2.textContent='💥';const fb=document.getElementById('bombFeedback');if(fb){fb.classList.add('show','wrong');fb.textContent=`💥 BOOM! ${q.explanation}`;}const nx=document.getElementById('bombNext');if(nx)nx.style.display='block';S.streak=0;document.getElementById('statStreak').textContent=0;}}
+  },100);
+  activeTimers.push(t);
+}
+function answerBomb(chosen,correct,btn){
+  if(bombAnswered)return;bombAnswered=true;clearGameTimers();
+  document.querySelectorAll('.quiz-option').forEach(b=>b.classList.add('disabled'));document.querySelectorAll('.quiz-option')[correct].classList.add('correct');
+  const fb=document.getElementById('bombFeedback');fb.classList.add('show');const emoji=document.getElementById('bombEmoji');
+  if(chosen===correct){btn.classList.add('correct');bombCorrect++;S.streak++;document.getElementById('statStreak').textContent=S.streak;if(emoji){emoji.textContent='✅';emoji.classList.remove('danger');}fb.classList.add('correct');fb.textContent=`✓ Defused! ${bombQs[bombIdx].explanation}`;addXP(22);toast('💣 +22 XP','Bomb defused!');}
+  else{btn.classList.add('wrong');S.streak=0;document.getElementById('statStreak').textContent=0;if(emoji){emoji.textContent='💥';emoji.classList.remove('danger');}fb.classList.add('wrong');fb.textContent=`💥 Wrong wire! ${bombQs[bombIdx].explanation}`;}
+  document.getElementById('bombNext').style.display='block';
+}
+// GAUNTLET
+let gauntletQs=[],gIndex=0,gCorrect=0,gAnswered=false;
+function startGauntlet(){
+  if(S.topicsMastered.length<2){toast('🔒 Locked','Complete at least 2 topics first.');return;}
+  gauntletQs=[];S.topics.forEach(t=>{(S.content.topics[t]?.quiz||[]).forEach(q=>gauntletQs.push({...q,topic:t}));});
+  gauntletQs.sort(()=>Math.random()-.5);gIndex=0;gCorrect=0;showScreen('screenGauntlet');renderGauntletIntro();
+}
+function renderGauntletIntro(){
+  document.getElementById('gauntletContent').innerHTML=`
+    <div class="gauntlet-intro"><div class="gauntlet-skull">💀</div><h2>The Final Gauntlet</h2>
+      <p style="color:var(--silver);max-width:500px;margin:0 auto 24px;line-height:1.7">You face ${gauntletQs.length} questions from all your topics. 30 seconds each. No mercy. Prove your mastery.</p>
+      <button class="btn btn-danger" onclick="runGauntlet()" style="font-size:.9rem;padding:14px 32px">⚔️ Enter the Gauntlet</button>
+    </div>`;
+}
+function runGauntlet(){
+  clearGameTimers();if(gIndex>=gauntletQs.length){showGauntletResults();return;}
+  const q=gauntletQs[gIndex];let gTimeLeft=30;gAnswered=false;
+  document.getElementById('gauntletContent').innerHTML=`
+    <div class="gauntlet-timer" id="gTimer">0:30</div>
+    <div class="gauntlet-progress-bar"><div class="gauntlet-prog-fill" style="width:${(gIndex/gauntletQs.length)*100}%"></div></div>
+    <div class="quiz-meta"><span style="font-family:'Cinzel',serif;font-size:.75rem;color:var(--silver)">Q${gIndex+1}/${gauntletQs.length} · ${q.topic}</span><span style="color:var(--gold)">✓ ${gCorrect}</span></div>
+    <div class="quiz-question">${q.question}</div>
+    <div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" onclick="answerGauntlet(${i},${q.correct},this)">${o}</button>`).join('')}</div>
+    <div class="quiz-feedback" id="gFeedback"></div>
+    <div style="display:none;margin-top:16px" id="gNext"><button class="btn btn-danger btn-sm" onclick="gIndex++;runGauntlet()">Next →</button></div>`;
+  const t=setInterval(()=>{gTimeLeft--;const el=document.getElementById('gTimer');if(el)el.textContent=`0:${String(gTimeLeft).padStart(2,'0')}`;if(gTimeLeft<=0){clearInterval(t);if(!gAnswered){gAnswered=true;document.querySelectorAll('.quiz-option').forEach(b=>b.classList.add('disabled'));document.querySelectorAll('.quiz-option')[q.correct].classList.add('correct');const fb=document.getElementById('gFeedback');if(fb){fb.classList.add('show','wrong');fb.textContent=`⏰ Time's up! ${q.explanation}`;}const nx=document.getElementById('gNext');if(nx)nx.style.display='block';}}},1000);
+  activeTimers.push(t);
+}
+function answerGauntlet(chosen,correct,btn){
+  if(gAnswered)return;gAnswered=true;clearGameTimers();
+  document.querySelectorAll('.quiz-option').forEach(b=>b.classList.add('disabled'));document.querySelectorAll('.quiz-option')[correct].classList.add('correct');
+  const q=gauntletQs[gIndex];const fb=document.getElementById('gFeedback');fb.classList.add('show');
+  if(chosen===correct){btn.classList.add('correct');gCorrect++;S.streak++;S.correct++;document.getElementById('statStreak').textContent=S.streak;document.getElementById('statCorrect').textContent=S.correct;fb.classList.add('correct');fb.textContent=`✓ ${q.explanation}`;addXP(20);}
+  else{btn.classList.add('wrong');S.streak=0;document.getElementById('statStreak').textContent=0;fb.classList.add('wrong');fb.textContent=`✗ ${q.explanation}`;}
+  document.getElementById('gNext').style.display='block';
+}
+function showGauntletResults(){
+  clearGameTimers();const pct=Math.round((gCorrect/gauntletQs.length)*100),xp=gCorrect*25;addXP(xp);if(pct>=80)addXP(100);
+  document.getElementById('resultsContent').innerHTML=`
+    <div style="font-size:60px;margin-bottom:16px">${pct>=80?'👑':pct>=60?'⚔️':'💀'}</div>
+    <div class="results-title" style="color:${pct>=80?'var(--gold)':pct>=60?'var(--silver)':'var(--crimson)'}">${pct>=80?'The Archmage Rises!':pct>=60?'A Worthy Scholar':'Seek More Training'}</div>
+    <div class="results-score" style="color:var(--gold-bright)">${pct}%</div>
+    <div class="results-xp">✦ +${xp}${pct>=80?' + 100 Bonus':''} XP ✦</div>
+    <div class="results-breakdown">
+      <div class="result-stat"><div class="result-stat-val">${gCorrect}</div><div class="result-stat-lbl">Correct</div></div>
+      <div class="result-stat"><div class="result-stat-val">${gauntletQs.length-gCorrect}</div><div class="result-stat-lbl">Missed</div></div>
+      <div class="result-stat"><div class="result-stat-val">${gauntletQs.length}</div><div class="result-stat-lbl">Total</div></div>
+    </div>`;
+  showScreen('screenResults');
+}
+function addXP(amount){S.xp+=amount;let lvl=0;for(let i=0;i<LEVELS.length;i++){if(S.xp>=LEVELS[i].min)lvl=i;}const prev=S.level;S.level=lvl+1;if(S.level>prev)toast('🌟 Level Up!',`You are now ${LEVELS[lvl].title} · Level ${S.level}`);updateXPBar();}
+function updateXPBar(){const lvl=LEVELS[Math.min(S.level-1,LEVELS.length-1)],next=LEVELS[Math.min(S.level,LEVELS.length-1)];const pct=Math.min(((S.xp-lvl.min)/(next.max-lvl.min))*100,100);document.getElementById('xpBarFill').style.width=pct+'%';document.getElementById('xpText').textContent=`${S.xp} / ${next.max} XP`;document.getElementById('levelBadge').textContent=`${lvl.title} · Lv ${S.level}`;}
+function showScreen(id){clearGameTimers();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function showLoading(msg){document.getElementById('loadingMsg').textContent=msg||'';document.getElementById('loadingOverlay').classList.add('active');}
+function hideLoading(){document.getElementById('loadingOverlay').classList.remove('active');}
+function toast(title,sub,duration=3500){const c=document.getElementById('toastContainer');const el=document.createElement('div');el.className='toast';el.innerHTML=`${title}<div class="toast-sub">${sub}</div>`;c.appendChild(el);setTimeout(()=>{el.classList.add('toast-out');setTimeout(()=>el.remove(),400);},duration);}
+</script>
+</body>
+</html>
